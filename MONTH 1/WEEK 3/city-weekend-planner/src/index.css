@@ -1,0 +1,134 @@
+:root {
+  --background: #dce8f2;
+  --hero-background: #c8d9e8;
+  --explore-background: #e5edf4;
+  --card-background: #f7fafc;
+  --summary-background: #c8d9e8;
+  --itinerary-background: #e6edf3;
+
+  --gold: #a77c3e;
+  --bright-gold: #d5ad63;
+
+  --primary-text: #24364b;
+  --secondary-text: #64758a;
+
+  --border: #b9c9d9;
+  --input-background: #f7fafc;
+
+  --color-background: var(--background);
+  --color-header: var(--hero-background);
+  --color-section: var(--explore-background);
+  --color-card: var(--card-background);
+  --color-card-hover: #edf4f8;
+  --color-summary: var(--summary-background);
+  --color-itinerary: var(--itinerary-background);
+
+  --color-gold: var(--gold);
+  --color-bright-gold: var(--bright-gold);
+  --color-soft-gold: #c7a66c;
+
+  --color-text-primary: var(--primary-text);
+  --color-text-secondary: var(--secondary-text);
+  --color-text-muted: #7b8b9c;
+
+  --color-border: var(--border);
+  --color-input: var(--input-background);
+  --color-danger: #875d66;
+
+  --shadow-card: 0 10px 26px rgb(36 54 75 / 10%);
+  --shadow-lift: 0 20px 42px rgb(36 54 75 / 17%);
+
+  /* Compatibility aliases for the existing CSS architecture. */
+  --color-canvas: var(--color-background);
+  --color-surface: var(--color-card);
+  --color-surface-focus: var(--color-card-hover);
+  --color-ink: var(--color-text-primary);
+  --color-muted: var(--color-text-muted);
+  --color-muted-strong: var(--color-text-secondary);
+  --color-forest: var(--color-gold);
+  --color-olive: var(--color-soft-gold);
+  --color-terracotta: var(--color-bright-gold);
+  --color-soft: var(--color-summary);
+  --decor-forest: var(--color-gold);
+  --decor-olive: var(--color-soft-gold);
+  --decor-terracotta: var(--color-bright-gold);
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia,
+    serif;
+  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --radius-page: 16px;
+  --radius-section: 14px;
+  --radius-card: 14px;
+  --radius-image: 12px;
+  --radius-control: 10px;
+  --radius-button: 9px;
+  --radius-stat: 12px;
+  --radius-itinerary: 12px;
+  --radius-entry: 10px;
+  --radius-badge: 6px;
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+
+  color: var(--color-text-primary);
+  background: var(--color-background);
+  font-family: var(--font-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--color-background);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% 0%, rgb(255 255 255 / 55%), transparent 28rem),
+    var(--color-background);
+  color: var(--color-text-primary);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  color: inherit;
+}
+
+input,
+select,
+textarea {
+  color-scheme: light;
+}
+
+::selection {
+  color: var(--color-text-primary);
+  background: var(--color-bright-gold);
+}
+
+#root {
+  min-height: 100vh;
+}

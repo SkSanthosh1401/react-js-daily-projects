@@ -1,0 +1,43 @@
+export const freelancers = [
+  {
+    id: 1,
+    name: "Aisha Khan",
+    title: "Frontend Developer",
+    category: "Development",
+    location: "Chennai, India",
+    hourlyRate: 25,
+    rating: 4.8,
+    skills: ["React", "JavaScript", "CSS"],
+  },
+
+  {
+    id: 2,
+    name: "Raj Patel",
+    title: "Backend Developer",
+    category: "Development",
+    location: "Bangalore, India",
+    hourlyRate: 30,
+    rating: 4.9,
+    skills: ["Node.js", "Python", "PostgreSQL"],
+  },
+  {
+    id: 3,
+    name: "Sofia Garcia",
+    title: "UI/UX Designer",
+    category: "Design",
+    location: "Madrid, Spain",
+    hourlyRate: 35,
+    rating: 4.7,
+    skills: ["Figma", "Adobe XD", "Prototyping"],
+  },
+  {
+    id: 4,
+    name: "Priya Sharma",
+    title: "Content Writer",
+    category: "Writing",
+    location: "Mumbai, India",
+    hourlyRate: 20,
+    rating: 4.8,
+    skills: ["Blog Writing", "SEO", "Copywriting"],
+  },
+];
