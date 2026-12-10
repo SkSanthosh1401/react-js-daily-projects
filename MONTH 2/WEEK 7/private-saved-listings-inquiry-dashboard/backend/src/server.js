@@ -6,6 +6,9 @@ const express = require("express");
 const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
+const listingRoutes = require("./routes/listingRoutes");
+const savedListingRoutes = require("./routes/savedListingRoutes");
+const inquiryRoutes = require("./routes/inquiryRoutes");
 
 const app = express();
 const PORT = 5000;
@@ -39,6 +42,9 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/listings", listingRoutes);
+app.use("/api/saved-listings", savedListingRoutes);
+app.use("/api/inquiries", inquiryRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);

@@ -148,4 +148,26 @@ router.get("/me", async (req, res) => {
   }
 });
 
+router.post("/logout", (req, res) => {
+  req.session.destroy((error) => {
+    if (error) {
+      console.error(error);
+
+      return res.status(500).json({
+        message: "Could not log out",
+      });
+    }
+
+    res.clearCookie("sessionId", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: false,
+    });
+
+    res.json({
+      message: "Logout successful",
+    });
+  });
+});
+
 module.exports = router;
