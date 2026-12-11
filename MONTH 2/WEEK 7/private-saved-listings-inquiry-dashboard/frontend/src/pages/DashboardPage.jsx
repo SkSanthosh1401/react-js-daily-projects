@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import InquirySection from "../components/InquirySection.jsx";
+import { getListingVisual } from "../data/listingVisuals.js";
 
 function DashboardPage({ user, onLogout, onAuthFailure }) {
   const [listings, setListings] = useState([]);
@@ -123,87 +124,179 @@ function DashboardPage({ user, onLogout, onAuthFailure }) {
   }
 
   if (loading) {
-    return <p>Loading dashboard...</p>;
+    return (
+      <main className="app-loading" aria-live="polite">
+        <div className="loading-spinner" aria-hidden="true" />
+        <p>Loading your property workspace...</p>
+      </main>
+    );
   }
 
   return (
-    <>
-      <header>
-        <nav>
-          <strong>Private Listings</strong>
+    <div className="app-frame">
+      <header className="app-header">
+        <nav className="topbar">
+          <a className="wordmark" href="#top" aria-label="Private Listings home">
+            <span className="brand-mark">PL</span>
+            <span>
+              <strong>Private Listings</strong>
+              <small>Property workspace</small>
+            </span>
+          </a>
 
-          <div>
-            <span>{user.fullName}</span>
-            <button type="button" onClick={onLogout}>
+          <div className="user-actions">
+            <div className="user-chip">
+              <span className="avatar" aria-hidden="true">
+                {user.fullName.charAt(0).toUpperCase()}
+              </span>
+              <span>
+                <small>Signed in as</small>
+                <strong>{user.fullName}</strong>
+              </span>
+            </div>
+            <button className="button button-ghost" type="button" onClick={onLogout}>
               Log out
             </button>
           </div>
         </nav>
       </header>
 
-      <main>
-        <h1>Private Dashboard</h1>
-        <p>Welcome, {user.fullName}.</p>
-        {message && <p role="status">{message}</p>}
-        <section>
-          <h2>Available Listings</h2>
-
-          {listings.map((listing) => {
-            const isSaved = savedListings.some(
-              (savedListing) => savedListing.id === listing.id,
-            );
-
-            return (
-              <article key={listing.id}>
-                <h3>{listing.title}</h3>
-                <p>{listing.location}</p>
-                <p>₹{Number(listing.price).toLocaleString("en-IN")}</p>
-
-                <button
-                  type="button"
-                  onClick={() => handleSave(listing)}
-                  disabled={isSaved || savingId === listing.id}
-                >
-                  {isSaved
-                    ? "Saved"
-                    : savingId === listing.id
-                      ? "Saving..."
-                      : "Save listing"}
-                </button>
-              </article>
-            );
-          })}
+      <main id="top" className="dashboard-shell">
+        <section className="dashboard-hero">
+          <div>
+            <span className="eyebrow eyebrow-light">Your private shortlist</span>
+            <h1>Good homes deserve<br />a second look.</h1>
+            <p>
+              Welcome back, {user.fullName}. Browse available homes, keep your
+              favourites together, and manage every inquiry in one place.
+            </p>
+          </div>
+          <div className="summary-grid" aria-label="Dashboard summary">
+            <div className="summary-card">
+              <strong>{listings.length}</strong>
+              <span>Homes available</span>
+            </div>
+            <div className="summary-card summary-card-accent">
+              <strong>{savedListings.length}</strong>
+              <span>Homes saved</span>
+            </div>
+          </div>
         </section>
-        <section>
-          <h2>My Saved Listings</h2>
+
+        {message && <p className="notice" role="status">{message}</p>}
+
+        <section className="content-section">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">Explore the collection</span>
+              <h2>Available homes</h2>
+            </div>
+            <p>{listings.length} thoughtfully selected properties</p>
+          </div>
+
+          <div className="property-grid">
+            {listings.map((listing) => {
+              const isSaved = savedListings.some(
+                (savedListing) => savedListing.id === listing.id,
+              );
+
+              return (
+                <article className="property-card" key={listing.id}>
+                  <div className="property-image-wrap">
+                    <img
+                      className="property-image"
+                      src={getListingVisual(listing.id)}
+                      alt={`${listing.title} in ${listing.location}`}
+                    />
+                    <span className="property-tag">For rent</span>
+                    {isSaved && <span className="saved-badge">Saved</span>}
+                  </div>
+                  <div className="property-card-body">
+                    <div className="property-location">
+                      <span aria-hidden="true">●</span> {listing.location}
+                    </div>
+                    <h3>{listing.title}</h3>
+                    <div className="property-footer">
+                      <p className="price">
+                        &#8377;{Number(listing.price).toLocaleString("en-IN")}
+                        <small>/ month</small>
+                      </p>
+                      <button
+                        className={isSaved ? "button button-saved" : "button button-primary"}
+                        type="button"
+                        onClick={() => handleSave(listing)}
+                        disabled={isSaved || savingId === listing.id}
+                      >
+                        {isSaved
+                          ? "Saved"
+                          : savingId === listing.id
+                            ? "Saving..."
+                            : "Save home"}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="content-section saved-section">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">Your private collection</span>
+              <h2>Saved homes</h2>
+            </div>
+            <p>Only visible to you</p>
+          </div>
 
           {savedListings.length === 0 ? (
-            <p>You have not saved any listings yet.</p>
+            <div className="empty-state">
+              <span className="empty-icon" aria-hidden="true">♡</span>
+              <h3>Your shortlist is ready when you are</h3>
+              <p>Save a home above and it will appear here for easy comparison.</p>
+            </div>
           ) : (
-            savedListings.map((listing) => (
-              <article key={listing.saved_id}>
-                <h3>{listing.title}</h3>
-                <p>{listing.location}</p>
-                <p>₹{Number(listing.price).toLocaleString("en-IN")}</p>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveSaved(listing)}
-                  disabled={removingSavedId === listing.saved_id}
-                >
-                  {removingSavedId === listing.saved_id
-                    ? "Removing..."
-                    : "Remove"}
-                </button>
-              </article>
-            ))
+            <div className="saved-list">
+              {savedListings.map((listing) => (
+                <article className="saved-home" key={listing.saved_id}>
+                  <img
+                    src={getListingVisual(listing.id)}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <div className="saved-home-copy">
+                    <span>{listing.location}</span>
+                    <h3>{listing.title}</h3>
+                    <p>&#8377;{Number(listing.price).toLocaleString("en-IN")} / month</p>
+                  </div>
+                  <button
+                    className="button button-danger-ghost"
+                    type="button"
+                    onClick={() => handleRemoveSaved(listing)}
+                    disabled={removingSavedId === listing.saved_id}
+                  >
+                    {removingSavedId === listing.saved_id
+                      ? "Removing..."
+                      : "Remove"}
+                  </button>
+                </article>
+              ))}
+            </div>
           )}
         </section>
-        <InquirySection
-          listings={listings}
-          onAuthFailure={onAuthFailure}
-        />{" "}
+
+        <InquirySection listings={listings} onAuthFailure={onAuthFailure} />
       </main>
-    </>
+
+      <footer className="app-footer">
+        <div>
+          <span className="brand-mark brand-mark-small">PL</span>
+          <p>Private Listings · Your property search, thoughtfully organised.</p>
+        </div>
+        <span>Secure session · Private workspace</span>
+      </footer>
+    </div>
   );
 }
 

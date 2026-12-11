@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import loginVisual from "../assets/listings/modern-city-apartment.jpg";
 
 function LoginPage({ onLogin }) {
   const [email, setEmail] = useState("");
@@ -45,35 +46,80 @@ function LoginPage({ onLogin }) {
   }
 
   return (
-    <main>
-      <h1>Login</h1>
-      <p>Log in to view your private dashboard.</p>
+    <main className="login-page">
+      <div className="login-shell">
+        <section className="login-visual" aria-label="Featured Chennai home">
+          <img src={loginVisual} alt="Sunlit modern apartment in Chennai" />
+          <div className="login-visual-overlay" />
+          <div className="login-brand">
+            <span className="brand-mark">PL</span>
+            <span>Private Listings</span>
+          </div>
+          <div className="login-story">
+            <span className="eyebrow eyebrow-light">A space that feels yours</span>
+            <h2>Save the homes you love. Keep every conversation private.</h2>
+            <p>
+              One calm workspace for shortlisting properties and managing your
+              rental inquiries.
+            </p>
+          </div>
+          <div className="visual-location">
+            <span aria-hidden="true">●</span> Featured home · Chennai
+          </div>
+        </section>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
+        <section className="login-panel">
+          <div className="mobile-brand">
+            <span className="brand-mark">PL</span>
+            <span>Private Listings</span>
+          </div>
 
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
+          <div className="login-copy">
+            <span className="eyebrow">Member access</span>
+            <h1>Welcome back</h1>
+            <p>Sign in to continue to your private property workspace.</p>
+          </div>
 
-        {error && <p role="alert">{error}</p>}
+          <form className="login-form" onSubmit={handleSubmit}>
+            <div className="field-group">
+              <label htmlFor="email">Email address</label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+              />
+            </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Log in"}
-        </button>
-      </form>
+            <div className="field-group">
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+              />
+            </div>
+
+            {error && <p role="alert">{error}</p>}
+
+            <button className="button button-primary button-block" type="submit" disabled={loading}>
+              {loading ? "Signing you in..." : "Enter your dashboard"}
+            </button>
+          </form>
+
+          <div className="trust-row" aria-label="Security features">
+            <span>Session protected</span>
+            <span>Private by design</span>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

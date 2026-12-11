@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getListingVisual } from "../data/listingVisuals.js";
 
 function InquirySection({ listings, onAuthFailure }) {
   const [inquiries, setInquiries] = useState([]);
@@ -120,67 +121,119 @@ function InquirySection({ listings, onAuthFailure }) {
     }
   }
   return (
-    <section>
-      <h2>Send an Inquiry</h2>
+    <section className="content-section inquiry-section">
+      <div className="section-heading">
+        <div>
+          <span className="eyebrow">Start a conversation</span>
+          <h2>Property inquiries</h2>
+        </div>
+        <p>Reach out while everything is still fresh</p>
+      </div>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="inquiry-listing">Listing</label>
-        <select
-          id="inquiry-listing"
-          value={listingId}
-          onChange={(event) => setListingId(event.target.value)}
-          required
-        >
-          {listings.map((listing) => (
-            <option key={listing.id} value={listing.id}>
-              {listing.title}
-            </option>
-          ))}
-        </select>
+      <div className="inquiry-layout">
+        <form className="inquiry-form-card" onSubmit={handleSubmit}>
+          <div className="form-heading">
+            <span className="form-icon" aria-hidden="true">↗</span>
+            <div>
+              <h3>Ask about a home</h3>
+              <p>Your message stays connected to the selected property.</p>
+            </div>
+          </div>
 
-        <label htmlFor="inquiry-message">Message</label>
-        <textarea
-          id="inquiry-message"
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-          minLength={10}
-          maxLength={500}
-          required
-        />
+          <div className="field-group">
+            <label htmlFor="inquiry-listing">Choose a property</label>
+            <select
+              id="inquiry-listing"
+              value={listingId}
+              onChange={(event) => setListingId(event.target.value)}
+              required
+            >
+              {listings.map((listing) => (
+                <option key={listing.id} value={listing.id}>
+                  {listing.title} · {listing.location}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <p>{message.length}/500 characters</p>
+          <div className="field-group">
+            <div className="label-row">
+              <label htmlFor="inquiry-message">Your message</label>
+              <span>{message.length}/500</span>
+            </div>
+            <textarea
+              id="inquiry-message"
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              minLength={10}
+              maxLength={500}
+              placeholder="Hello, I would like to know more about availability and viewing times..."
+              required
+            />
+          </div>
 
-        <button type="submit" disabled={sending}>
-          {sending ? "Sending..." : "Send inquiry"}
-        </button>
-      </form>
+          <button className="button button-primary" type="submit" disabled={sending}>
+            {sending ? "Sending your inquiry..." : "Send private inquiry"}
+          </button>
+        </form>
 
-      {statusMessage && <p role="status">{statusMessage}</p>}
+        <div className="inquiry-benefit">
+          <span className="eyebrow eyebrow-light">Private by default</span>
+          <h3>Your search stays between you and your dashboard.</h3>
+          <p>
+            Every inquiry is linked to your account and organised by property,
+            so it is easy to return to the conversation later.
+          </p>
+          <div className="benefit-points">
+            <span>✓ Session protected</span>
+            <span>✓ Property linked</span>
+            <span>✓ Easy to revisit</span>
+          </div>
+        </div>
+      </div>
 
-      <h2>My Inquiries</h2>
+      {statusMessage && <p className="notice" role="status">{statusMessage}</p>}
+
+      <div className="section-heading section-heading-compact">
+        <div>
+          <span className="eyebrow">Conversation history</span>
+          <h2>My inquiries</h2>
+        </div>
+        <p>{inquiries.length} active {inquiries.length === 1 ? "inquiry" : "inquiries"}</p>
+      </div>
 
       {loading ? (
-        <p>Loading inquiries...</p>
+        <div className="empty-state"><p>Loading your inquiries...</p></div>
       ) : inquiries.length === 0 ? (
-        <p>You have not sent any inquiries yet.</p>
+        <div className="empty-state">
+          <span className="empty-icon" aria-hidden="true">✦</span>
+          <h3>No inquiries yet</h3>
+          <p>Select a property above whenever you are ready to ask a question.</p>
+        </div>
       ) : (
-        inquiries.map((inquiry) => (
-          <article key={inquiry.id}>
-            <h3>{inquiry.title}</h3>
-            <p>{inquiry.location}</p>
-            <p>{inquiry.message}</p>
-            <small>
-              Sent {new Date(inquiry.created_at).toLocaleDateString("en-IN")}
-            </small>
-            <button
-              type="button"
-              onClick={() => handleDelete(inquiry.id)}
-              disabled={deletingId === inquiry.id}
-            >
-              {deletingId === inquiry.id ? "Deleting..." : "Delete inquiry"}
-            </button>
-          </article>
-        ))
+        <div className="inquiry-list">
+          {inquiries.map((inquiry) => (
+            <article className="inquiry-card" key={inquiry.id}>
+              <img src={getListingVisual(inquiry.listing_id)} alt="" aria-hidden="true" />
+              <div className="inquiry-card-body">
+                <div className="inquiry-meta">
+                  <span>{inquiry.location}</span>
+                  <span>Sent {new Date(inquiry.created_at).toLocaleDateString("en-IN")}</span>
+                </div>
+                <h3>{inquiry.title}</h3>
+                <blockquote>{inquiry.message}</blockquote>
+              </div>
+              <button
+                className="button button-danger-ghost"
+                type="button"
+                onClick={() => handleDelete(inquiry.id)}
+                disabled={deletingId === inquiry.id}
+              >
+                {deletingId === inquiry.id ? "Deleting..." : "Delete"}
+              </button>
+            </article>
+          ))}
+        </div>
       )}
     </section>
   );

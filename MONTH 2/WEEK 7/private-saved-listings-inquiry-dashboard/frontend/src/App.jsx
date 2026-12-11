@@ -59,7 +59,15 @@ function App() {
   }
 
   if (checkingAuth) {
-    return <p>Checking session...</p>;
+    return (
+      <main className="app-loading" aria-live="polite">
+        <div className="brand-mark" aria-hidden="true">
+          PL
+        </div>
+        <div className="loading-spinner" aria-hidden="true" />
+        <p>Preparing your private workspace...</p>
+      </main>
+    );
   }
 
   return (
@@ -88,7 +96,7 @@ function App() {
               user={user}
               onLogout={handleLogout}
               onAuthFailure={() => setUser(null)}
-            />{" "}
+            />
           </ProtectedRoute>
         }
       />
