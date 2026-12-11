@@ -94,4 +94,54 @@ router.get("/", async (req, res) => {
   }
 });
 
+router.delete("/:inquiryId", async (req, res) => {
+  try {
+    const inquiryId = Number(req.params.inquiryId);
+    const userId = req.session.userId;
+
+    if (!Number.isInteger(inquiryId) || inquiryId <= 0) {
+      return res.status(400).json({
+        message: "Invalid inquiry ID",
+      });
+    }
+
+    const result = await db.query(
+      `SELECT id, user_id
+       FROM inquiries
+       WHERE id = $1`,
+      [inquiryId],
+    );
+
+    const inquiry = result.rows[0];
+
+    if (!inquiry) {
+      return res.status(404).json({
+        message: "Inquiry not found",
+      });
+    }
+
+    if (inquiry.user_id !== userId) {
+      return res.status(403).json({
+        message: "You cannot delete another user's inquiry",
+      });
+    }
+
+    await db.query(
+      `DELETE FROM inquiries
+       WHERE id = $1`,
+      [inquiryId],
+    );
+
+    res.json({
+      message: "Inquiry deleted",
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Could not delete inquiry",
+    });
+  }
+});
+
 module.exports = router;

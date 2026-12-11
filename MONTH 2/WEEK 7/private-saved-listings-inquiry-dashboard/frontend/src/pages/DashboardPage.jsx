@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import InquirySection from "../components/InquirySection.jsx";
 
-function DashboardPage({ user, onLogout }) {
+function DashboardPage({ user, onLogout, onAuthFailure }) {
   const [listings, setListings] = useState([]);
   const [savedListings, setSavedListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
   const [message, setMessage] = useState("");
+  const [removingSavedId, setRemovingSavedId] = useState(null);
 
   useEffect(() => {
     async function loadDashboardData() {
@@ -65,7 +66,9 @@ function DashboardPage({ user, onLogout }) {
       setSavedListings((currentListings) => [
         {
           ...listing,
-          saved_at: new Date().toISOString(),
+          saved_id: data.savedListing.id,
+          listing_id: listing.id,
+          saved_at: data.savedListing.created_at,
         },
         ...currentListings,
       ]);
@@ -76,6 +79,46 @@ function DashboardPage({ user, onLogout }) {
       setMessage("Could not connect to the server");
     } finally {
       setSavingId(null);
+    }
+  }
+
+  async function handleRemoveSaved(savedListing) {
+    setRemovingSavedId(savedListing.saved_id);
+    setMessage("");
+
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/saved-listings/${savedListing.saved_id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        onAuthFailure();
+        return;
+      }
+
+      if (!response.ok) {
+        setMessage(data.message || "Could not remove listing");
+        return;
+      }
+
+      setSavedListings((currentListings) =>
+        currentListings.filter(
+          (listing) => listing.saved_id !== savedListing.saved_id,
+        ),
+      );
+
+      setMessage("Saved listing removed");
+    } catch (error) {
+      console.error(error);
+      setMessage("Could not connect to the server");
+    } finally {
+      setRemovingSavedId(null);
     }
   }
 
@@ -101,9 +144,7 @@ function DashboardPage({ user, onLogout }) {
       <main>
         <h1>Private Dashboard</h1>
         <p>Welcome, {user.fullName}.</p>
-
         {message && <p role="status">{message}</p>}
-
         <section>
           <h2>Available Listings</h2>
 
@@ -133,7 +174,6 @@ function DashboardPage({ user, onLogout }) {
             );
           })}
         </section>
-
         <section>
           <h2>My Saved Listings</h2>
 
@@ -141,15 +181,27 @@ function DashboardPage({ user, onLogout }) {
             <p>You have not saved any listings yet.</p>
           ) : (
             savedListings.map((listing) => (
-              <article key={listing.id}>
+              <article key={listing.saved_id}>
                 <h3>{listing.title}</h3>
                 <p>{listing.location}</p>
                 <p>₹{Number(listing.price).toLocaleString("en-IN")}</p>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveSaved(listing)}
+                  disabled={removingSavedId === listing.saved_id}
+                >
+                  {removingSavedId === listing.saved_id
+                    ? "Removing..."
+                    : "Remove"}
+                </button>
               </article>
             ))
           )}
         </section>
-        <InquirySection listings={listings} />
+        <InquirySection
+          listings={listings}
+          onAuthFailure={onAuthFailure}
+        />{" "}
       </main>
     </>
   );

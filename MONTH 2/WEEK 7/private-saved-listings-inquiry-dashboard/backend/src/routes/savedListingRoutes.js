@@ -56,6 +56,7 @@ router.get("/", async (req, res) => {
 
     const result = await db.query(
       `SELECT
+          saved_listings.id AS saved_id,
           listings.id,
           listings.title,
           listings.location,
@@ -77,6 +78,56 @@ router.get("/", async (req, res) => {
 
     res.status(500).json({
       message: "Could not load saved listings",
+    });
+  }
+});
+
+router.delete("/:savedId", async (req, res) => {
+  try {
+    const savedId = Number(req.params.savedId);
+    const userId = req.session.userId;
+
+    if (!Number.isInteger(savedId) || savedId <= 0) {
+      return res.status(400).json({
+        message: "Invalid saved-listing ID",
+      });
+    }
+
+    const result = await db.query(
+      `SELECT id, user_id
+         FROM saved_listings
+         WHERE id = $1`,
+      [savedId],
+    );
+
+    const savedListing = result.rows[0];
+
+    if (!savedListing) {
+      return res.status(404).json({
+        message: "Saved listing not found",
+      });
+    }
+
+    if (savedListing.user_id !== userId) {
+      return res.status(403).json({
+        message: "You cannot remove another user's saved listing",
+      });
+    }
+
+    await db.query(
+      `DELETE FROM saved_listings
+         WHERE id = $1`,
+      [savedId],
+    );
+
+    res.json({
+      message: "Saved listing removed",
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Could not remove saved listing",
     });
   }
 });

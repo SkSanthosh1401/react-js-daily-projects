@@ -84,7 +84,11 @@ function App() {
         path="/dashboard"
         element={
           <ProtectedRoute user={user}>
-            <DashboardPage user={user} onLogout={handleLogout} />
+            <DashboardPage
+              user={user}
+              onLogout={handleLogout}
+              onAuthFailure={() => setUser(null)}
+            />{" "}
           </ProtectedRoute>
         }
       />

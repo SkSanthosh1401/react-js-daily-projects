@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 
-function InquirySection({ listings }) {
+function InquirySection({ listings, onAuthFailure }) {
   const [inquiries, setInquiries] = useState([]);
   const [listingId, setListingId] = useState(listings[0]?.id ?? "");
   const [message, setMessage] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
     async function loadInquiries() {
@@ -81,6 +82,43 @@ function InquirySection({ listings }) {
     }
   }
 
+  async function handleDelete(inquiryId) {
+    setDeletingId(inquiryId);
+    setStatusMessage("");
+
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/inquiries/${inquiryId}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        onAuthFailure();
+        return;
+      }
+
+      if (!response.ok) {
+        setStatusMessage(data.message || "Could not delete inquiry");
+        return;
+      }
+
+      setInquiries((currentInquiries) =>
+        currentInquiries.filter((inquiry) => inquiry.id !== inquiryId),
+      );
+
+      setStatusMessage("Inquiry deleted");
+    } catch (error) {
+      console.error(error);
+      setStatusMessage("Could not connect to the server");
+    } finally {
+      setDeletingId(null);
+    }
+  }
   return (
     <section>
       <h2>Send an Inquiry</h2>
@@ -134,6 +172,13 @@ function InquirySection({ listings }) {
             <small>
               Sent {new Date(inquiry.created_at).toLocaleDateString("en-IN")}
             </small>
+            <button
+              type="button"
+              onClick={() => handleDelete(inquiry.id)}
+              disabled={deletingId === inquiry.id}
+            >
+              {deletingId === inquiry.id ? "Deleting..." : "Delete inquiry"}
+            </button>
           </article>
         ))
       )}
