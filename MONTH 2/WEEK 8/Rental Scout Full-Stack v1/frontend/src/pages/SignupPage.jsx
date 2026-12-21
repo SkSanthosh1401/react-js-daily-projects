@@ -71,6 +71,7 @@ function SignupPage() {
             id="signup-name"
             name="name"
             type="text"
+            autoComplete="name"
             value={formData.name}
             onChange={handleChange}
             required
@@ -83,6 +84,7 @@ function SignupPage() {
             id="signup-email"
             name="email"
             type="email"
+            autoComplete="email"
             value={formData.email}
             onChange={handleChange}
             required
@@ -95,6 +97,7 @@ function SignupPage() {
             id="signup-password"
             name="password"
             type="password"
+            autoComplete="new-password"
             minLength="8"
             value={formData.password}
             onChange={handleChange}
@@ -107,8 +110,17 @@ function SignupPage() {
         </button>
       </form>
 
-      {message && <p>{message}</p>}
-      {error && <p>{error}</p>}
+      {message && (
+        <p className="status status--success" role="status" aria-live="polite">
+          {message}
+        </p>
+      )}
+
+      {error && (
+        <p className="status status--error" role="alert">
+          {error}
+        </p>
+      )}
     </main>
   );
 }

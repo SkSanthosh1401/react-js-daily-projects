@@ -65,6 +65,7 @@ function LoginPage({ onLogin }) {
             id="login-email"
             name="email"
             type="email"
+            autoComplete="email"
             value={formData.email}
             onChange={handleChange}
             required
@@ -77,6 +78,7 @@ function LoginPage({ onLogin }) {
             id="login-password"
             name="password"
             type="password"
+            autoComplete="current-password"
             value={formData.password}
             onChange={handleChange}
             required
@@ -88,7 +90,11 @@ function LoginPage({ onLogin }) {
         </button>
       </form>
 
-      {error && <p>{error}</p>}
+      {error && (
+        <p className="status status--error" role="alert">
+          {error}
+        </p>
+      )}
 
       <p>
         Do not have an account? <Link to="/signup">Create one</Link>
