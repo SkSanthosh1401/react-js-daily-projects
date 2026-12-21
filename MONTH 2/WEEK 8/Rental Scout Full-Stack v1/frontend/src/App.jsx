@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import ListingsPage from "./pages/ListingsPage";
 import ListingDetailsPage from "./pages/ListingDetailsPage";
 import SignupPage from "./pages/SignupPage";
 import LoginPage from "./pages/LoginPage";
+import DashboardPage from "./pages/DashboardPage";
 
 const CURRENT_USER_URL = "http://localhost:5000/api/auth/me";
 const LOGOUT_URL = "http://localhost:5000/api/auth/logout";
@@ -76,6 +77,7 @@ function App() {
           )}
           {!isCheckingUser && user && (
             <>
+              <Link to="/dashboard">My dashboard</Link>{" "}
               <span>Welcome, {user.name}</span>{" "}
               <button type="button" onClick={handleLogout}>
                 Log out
@@ -89,11 +91,26 @@ function App() {
 
       <Routes>
         <Route path="/" element={<ListingsPage />} />
-        <Route path="/listings/:id" element={<ListingDetailsPage />} />
+        <Route
+          path="/listings/:id"
+          element={<ListingDetailsPage user={user} />}
+        />{" "}
         <Route path="/signup" element={<SignupPage />} />
-
         <Route path="/login" element={<LoginPage onLogin={setUser} />} />
-
+        <Route
+          path="/dashboard"
+          element={
+            isCheckingUser ? (
+              <main>
+                <p>Checking session...</p>
+              </main>
+            ) : user ? (
+              <DashboardPage />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
         <Route
           path="*"
           element={

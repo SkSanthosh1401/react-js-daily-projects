@@ -339,6 +339,131 @@ app.get("/api/listings/:id", async (req, res) => {
   }
 });
 
+app.post("/api/saved-listings/:listingId", requireAuth, async (req, res) => {
+  const listingId = Number(req.params.listingId);
+
+  if (!Number.isInteger(listingId) || listingId <= 0) {
+    return res.status(400).json({
+      message: "Listing ID must be a positive integer",
+    });
+  }
+
+  try {
+    const listingResult = await pool.query(
+      `
+            SELECT id
+            FROM listings
+            WHERE id = $1
+          `,
+      [listingId],
+    );
+
+    if (listingResult.rowCount === 0) {
+      return res.status(404).json({
+        message: "Listing not found",
+      });
+    }
+
+    const savedResult = await pool.query(
+      `
+            INSERT INTO saved_listings (user_id, listing_id)
+            VALUES ($1, $2)
+            RETURNING id, user_id, listing_id, created_at
+          `,
+      [req.session.userId, listingId],
+    );
+
+    res.status(201).json({
+      message: "Listing saved successfully",
+      savedListing: savedResult.rows[0],
+    });
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({
+        message: "Listing is already saved",
+      });
+    }
+
+    console.error("Save listing failed:", error.message);
+
+    res.status(500).json({
+      message: "Unable to save listing",
+    });
+  }
+});
+
+app.get("/api/saved-listings", requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `
+          SELECT
+            saved_listings.id AS saved_id,
+            saved_listings.created_at AS saved_at,
+            listings.id,
+            listings.title,
+            listings.description,
+            listings.location,
+            listings.monthly_rent,
+            listings.bedrooms,
+            listings.image_url,
+            listings.created_at
+          FROM saved_listings
+          INNER JOIN listings
+            ON listings.id = saved_listings.listing_id
+          WHERE saved_listings.user_id = $1
+          ORDER BY saved_listings.created_at DESC
+        `,
+      [req.session.userId],
+    );
+
+    res.status(200).json(result.rows);
+  } catch (error) {
+    console.error("Fetch saved listings failed:", error.message);
+
+    res.status(500).json({
+      message: "Unable to fetch saved listings",
+    });
+  }
+});
+
+app.delete("/api/saved-listings/:listingId", requireAuth, async (req, res) => {
+  const listingId = Number(req.params.listingId);
+
+  if (!Number.isInteger(listingId) || listingId <= 0) {
+    return res.status(400).json({
+      message: "Listing ID must be a positive integer",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `
+            DELETE FROM saved_listings
+            WHERE user_id = $1
+              AND listing_id = $2
+            RETURNING id
+          `,
+      [req.session.userId, listingId],
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        message: "Saved listing not found",
+      });
+    }
+
+    res.status(200).json({
+      message: "Saved listing removed successfully",
+    });
+  } catch (error) {
+    console.error("Remove saved listing failed:", error.message);
+
+    res.status(500).json({
+      message: "Unable to remove saved listing",
+    });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
